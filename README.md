@@ -1,3 +1,70 @@
+## TL;DR – Already paired with Tuya or LSC Smart Connect?
+
+If your doorbell is already connected to Wi-Fi and you have
+Home Assistant OS running, installation is relatively simple.
+
+### 1. Download and check compatibility
+
+- Download this repository using Code > Download ZIP.
+- Extract the ZIP on your computer.
+- Run the SD card compatibility check described in
+  [the installation guide](docs/INSTALL.md#1-confirm-the-firmware-before-any-modifications).
+- Continue only if both executable fingerprints match.
+
+### 2. Generate your installation files
+
+Make sure both Home Assistant and the doorbell have reserved
+IP addresses on the same private /24 network.
+
+With Python 3.10 or newer installed, open a terminal in the
+extracted project folder and run:
+
+```sh
+python configure.py --ha-ip 192.168.1.10 --doorbell-ip 192.168.1.20 --timezone cet
+```
+
+Replace the example IP addresses with your own.
+Use `--timezone utc` if CET/CEST is not appropriate.
+
+This creates a personalized `install/` folder.
+
+### 3. Install the Home Assistant bridge
+
+- Make sure Mosquitto and Samba are installed and running.
+- Copy `install/HAOS/lsc_doorbell/` into the HAOS `local_apps` share.
+- Reload the Home Assistant App store.
+- Install **LSC Doorbell Local Bridge**.
+- Enter your MQTT credentials in the app configuration.
+- Start the app and verify that MQTT connects successfully.
+
+### 4. Prepare the SD card
+
+- Power off the doorbell.
+- Copy the contents of `install/SD/` to the root of a clean FAT32 microSD card.
+- Insert the card and power on the doorbell.
+- Check the bridge logs for incoming events and video.
+
+### 5. Install the dashboard
+
+- Create a new Home Assistant dashboard.
+- Paste `install/home-assistant/dashboard.yaml` into its raw configuration editor.
+- Create an automation using `install/home-assistant/ring_notification.yaml`.
+
+### 6. Go local!
+
+Block the doorbell's Internet access at your router while
+preserving local network access to Home Assistant.
+
+Test the ring button, PIR detection, live video, audio,
+recordings and snapshots. Verify that the doorbell returns
+to standby to preserve battery life.
+
+That's it! No soldering, UART, firmware flashing or additional
+hardware required for a compatible device.
+
+For troubleshooting and more detailed instructions, see the
+[complete installation guide](docs/INSTALL.md).
+
 # LSC IPB217 Local Doorbell for Home Assistant
 
 Community proof of concept: use a battery-powered LSC Smart Connect IPB217
