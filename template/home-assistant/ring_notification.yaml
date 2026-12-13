@@ -1,0 +1,44 @@
+alias: LSC doorbell - ring snapshot notification
+description: "Notify in the HA notification panel after a ring snapshot is ready or the capture deadline expires. No mobile push."
+triggers:
+  - trigger: mqtt
+    topic: lsc/ipb217/ring_snapshot
+    qos: 1
+conditions:
+  - condition: template
+    value_template: >-
+      {{ trigger.payload_json is defined and
+         trigger.payload_json.event_type | default('') == 'button' and
+         trigger.payload_json.ring_id | default('') | length == 32 and
+         trigger.payload_json.status | default('') in ['ready', 'no_frame', 'capture_failed', 'busy'] }}
+actions:
+  - variables:
+      ring_id: "{{ trigger.payload_json.ring_id }}"
+      ring_time: "{{ as_local(as_datetime(trigger.payload_json.ring_at)).strftime('%H:%M:%S') }}"
+      media_url: "{{ trigger.payload_json.image | default('') }}"
+  - variables:
+      photo_ready: >-
+        {{ trigger.payload_json.status == 'ready' and
+           media_url.startswith('/media/local/lsc_doorbell/snapshots/') and
+           media_url.endswith('.jpg') }}
+  - action: persistent_notification.create
+    data:
+      title: Doorbell rang
+      notification_id: "lsc_doorbell_{{ ring_id }}"
+      message: >-
+        **Someone rang the doorbell at {{ ring_time }}.**
+
+
+        {% if photo_ready %}
+        [View latest ring snapshot](/?more-info-entity-id=image.lsc_ipb217_ring_snapshot).
+
+
+        The snapshot is also saved in Media > Local media > lsc_doorbell > snapshots.
+        {% else %}
+        A snapshot could not be captured for this ring. The doorbell event was received.
+        {% endif %}
+
+
+        [Open the doorbell dashboard](/lsc-doorbell/live).
+mode: queued
+max: 10

@@ -1,0 +1,42 @@
+name: LSC Doorbell Local Bridge
+version: "0.38.3"
+slug: lsc_doorbell
+description: Local battery doorbell video, audio, MQTT events, recording battery telemetry, PIR sensitivity and motion recording window, visual settings, ring snapshots
+arch:
+  - amd64
+  - aarch64
+startup: application
+boot: auto
+init: false
+host_network: true
+map:
+  - type: media
+    read_only: false
+services:
+  - mqtt:want
+options:
+  mqtt_host: "192.168.50.10"
+  mqtt_port: 1883
+  rtsp_port: 28554
+  live_audio_codec: opus
+  webrtc_enabled: true
+  webrtc_port: 28889
+  webrtc_ice_port: 28189
+  mqtt_username: ""
+  mqtt_password: ""
+  discovery_prefix: homeassistant
+  recording_enabled: true
+  recording_min_free_mb: 2048
+schema:
+  mqtt_host: str
+  mqtt_port: port
+  rtsp_port: port
+  live_audio_codec: str
+  webrtc_enabled: bool
+  webrtc_port: port
+  webrtc_ice_port: port
+  mqtt_username: str?
+  mqtt_password: password?
+  discovery_prefix: str
+  recording_enabled: bool
+  recording_min_free_mb: int(512,1048576)
