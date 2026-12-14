@@ -25,6 +25,7 @@ options.json
 # Only these owner-supplied, metadata-cleaned retail product photos are publication assets.
 !/docs/images/retail-box-front.jpg
 !/docs/images/retail-box-specifications.jpg
+!/docs/images/ha-dashboard.png
 *.wav
 *.mp4
 *.mkv
