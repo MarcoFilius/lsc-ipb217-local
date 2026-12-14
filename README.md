@@ -119,6 +119,15 @@ No mobile push is configured. The notification panel contains a link to the
 authenticated HA image entity, not an inline photo. Old notifications
 link to the **latest** snapshot; original stills are archived separately.
 
+## Home Assistant dashboard
+
+The dashboard provides local live video, battery monitoring,
+ring events, snapshots, PIR sensitivity and recording controls.
+
+![Home Assistant dashboard](docs/images/ha-dashboard.png)
+
+*Camera snapshot blurred for privacy.*
+
 ## Start here
 
 1. Read [compatibility and firmware information](docs/DEVICE.md).
