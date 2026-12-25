@@ -1,12 +1,3 @@
-> **Project direction: LSC Camera Local (unified beta)**
->
-> A shared Home Assistant bridge for IPB217 doorbells and IPC271 solar cameras
-> is being prepared at [lsc-camera-local](https://github.com/MarcoFilius/lsc-camera-local).
-> Each model will retain its own setup guide and dashboard, with an optional
-> combined dashboard. This repository remains the standalone IPB217 reference
-> and rollback option. The successor is not yet a published stable release.
-> Do not run both bridges simultaneously.
-
 ## TL;DR – Already paired with Tuya or LSC Smart Connect?
 
 If your doorbell is already connected to Wi-Fi and you have

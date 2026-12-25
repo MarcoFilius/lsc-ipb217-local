@@ -72,16 +72,3 @@ factory onboarding.
 
 The archive was prepared for the owner's review. Nothing was published,
 pushed to a Git remote or posted publicly by the assistant.
-
-## Unified bridge beta (planned successor)
-
-The new project will use a single Home Assistant bridge with independent IPB217
-and IPC271 model support. The reference combined test used one physical device
-of each model with independent recording durations, local media and events.
-Additional physical solar units and the new repository's clean installation
-remain to be validated. The existing standalone app version is unchanged.
-
-See [the planned unified repository](https://github.com/MarcoFilius/lsc-camera-local).
-Keep the legacy bridge and releases available for rollback, and stop the old
-bridge before starting the unified app. Do not copy private device artifacts
-into either repository. See [PUBLICATION_PRIVACY.md](PUBLICATION_PRIVACY.md).
