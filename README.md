@@ -1,11 +1,10 @@
-> **Project direction: LSC Camera Local (unified beta)**
+> **Recommended bridge: LSC Camera Local (unified beta)**
 >
-> A shared Home Assistant bridge for IPB217 doorbells and IPC271 solar cameras
-> is being prepared at [lsc-camera-local](https://github.com/MarcoFilius/lsc-camera-local).
-> Each model will retain its own setup guide and dashboard, with an optional
-> combined dashboard. This repository remains the standalone IPB217 reference
-> and rollback option. The successor is not yet a published stable release.
-> Do not run both bridges simultaneously.
+> [LSC Camera Local](https://github.com/MarcoFilius/lsc-camera-local) is the
+> preferred Home Assistant bridge for IPB217 doorbells and IPC271 solar cameras.
+> Each model has its own setup guide and dashboard, with an optional combined
+> dashboard. This repository remains the standalone IPB217 reference and
+> rollback option. Do not run both bridges simultaneously.
 
 ## TL;DR – Already paired with Tuya or LSC Smart Connect?
 
@@ -37,14 +36,24 @@ Use `--timezone utc` if CET/CEST is not appropriate.
 
 This creates a personalized `install/` folder.
 
-### 3. Install the Home Assistant bridge
+### 3. Install the Home Assistant bridge (unified bridge preferred)
 
-- Make sure Mosquitto and Samba are installed and running.
-- Copy `install/HAOS/lsc_doorbell/` into the HAOS `local_apps` share.
-- Reload the Home Assistant App store.
-- Install **LSC Doorbell Local Bridge**.
-- Enter your MQTT credentials in the app configuration.
-- Start the app and verify that MQTT connects successfully.
+**New installations should use [LSC Camera Bridge](https://github.com/MarcoFilius/lsc-camera-local) (unified beta).**
+It supports IPB217 on its own or together with an IPC271 solar camera.
+
+- Make sure Mosquitto and HA's MQTT integration are running.
+- Add https://github.com/MarcoFilius/lsc-camera-local to the Home Assistant
+  app-store repositories and install **LSC Camera Bridge**.
+- Follow the [unified installation guide](https://github.com/MarcoFilius/lsc-camera-local/blob/main/docs/INSTALL.md).
+  Enable the doorbell and set the matching HA/doorbell LAN addresses;
+  leave the IPC271 camera list empty if you only have a doorbell.
+- Enter your MQTT credentials in the app configuration, then start the app
+  and verify that MQTT connects successfully.
+
+If you prefer the legacy standalone bridge, use the app in
+`install/HAOS/lsc_doorbell/` via the local app directory as described in
+the original installation guide. It remains a fallback. Stop the old bridge
+before starting the unified app. Never run both at the same time.
 
 ### 4. Prepare the SD card
 
@@ -56,8 +65,10 @@ This creates a personalized `install/` folder.
 ### 5. Install the dashboard
 
 - Create a new Home Assistant dashboard.
-- Paste `install/home-assistant/dashboard.yaml` into its raw configuration editor.
-- Create an automation using `install/home-assistant/ring_notification.yaml`.
+- For the unified bridge, use its [standalone doorbell dashboard](https://github.com/MarcoFilius/lsc-camera-local/blob/main/dashboards/doorbell.yaml),
+  following the unified guide for address and entity ID mapping.
+- For the legacy bridge, use `install/home-assistant/dashboard.yaml` and
+  the existing `install/home-assistant/ring_notification.yaml` automation example.
 
 ### 6. Go local!
 
