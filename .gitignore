@@ -43,3 +43,29 @@ backup*/
 recordings/
 snapshots/
 lsc-compatibility.txt
+
+# Never publish per-device settings, native dumps, private recovery material,
+# or generated enrollment/install output.
+wifi.txt
+ipc271_wifi.txt
+*.db
+*.db_*
+*.sqlite*
+*.pcap*
+*.key
+*.pem
+app_boot*
+app_media*
+*.ko
+*flash_dump*
+*PRIVATE*
+*private-recovery*
+*private-backup*/
+enrollment-ready/
+enrollment-private/
+generated/
+output/
+SD_READY/
+01-param-sd/
+02-sdk-sd/
+config_wake_run.txt
