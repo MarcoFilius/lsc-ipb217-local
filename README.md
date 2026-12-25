@@ -1,7 +1,12 @@
-## TL;DR – Already paired with Tuya or LSC Smart Connect?
+## TL;DR – Local setup, including after factory reset
 
-If your doorbell is already connected to Wi-Fi and you have
-Home Assistant OS running, installation is relatively simple.
+> **New unified project:** [LSC Camera Local](https://github.com/MarcoFilius/lsc-camera-local) supports IPB217 and IPC271 with a shared Home Assistant bridge. Choose the IPB217 device package if you only own the doorbell. The legacy standalone bridge below remains available for rollback. Do not run both bridges simultaneously. The unified first release is a beta.
+
+**New: app-free Wi-Fi enrollment has been verified on the reference IPB217.**
+A factory-reset doorbell can now join your own Wi-Fi with its stock firmware,
+without LSC Smart Connect, Tuya, a vendor account or doorbell Internet access.
+If your doorbell is already connected to Wi-Fi, skip enrollment and keep
+its existing network configuration.
 
 ### 1. Download and check compatibility
 
@@ -10,6 +15,18 @@ Home Assistant OS running, installation is relatively simple.
 - Run the SD card compatibility check described in
   [the installation guide](docs/INSTALL.md#1-confirm-the-firmware-before-any-modifications).
 - Continue only if both executable fingerprints match.
+
+### 1a. Factory-reset doorbell only: enroll locally
+
+- Keep the doorbell's WAN access blocked from the start; use your own 2.4 GHz WPA2 network.
+- Capture your own private factory-state backup using the supplied backup SD.
+- Create a private two-line `wifi.txt` (SSID and password) and run the offline
+  enrollment preparer. It generates two SD stages.
+- Run the native PARAM save, then the SDK direct-mode save, checking both
+  success logs. Remove the enrollment SD and cold boot.
+- Confirm the doorbell receives a DHCP address and responds to ping while awake.
+- Follow the [complete local enrollment guide](docs/LOCAL_ENROLLMENT.md)
+  before proceeding. No app pairing is required.
 
 ### 2. Generate your installation files
 
@@ -34,7 +51,10 @@ This creates a personalized `install/` folder.
 - Copy `install/HAOS/lsc_doorbell/` into the HAOS `local_apps` share.
 - Reload the Home Assistant App store.
 - Install **LSC Doorbell Local Bridge**.
-- Enter your MQTT credentials in the app configuration.
+- **Fresh install or reinstall:** explicitly open the app's Configuration and
+  enter/check `mqtt_username` and `mqtt_password`. A reinstall may not
+  prompt for credentials; missing credentials cause MQTT authentication failure.
+  These are your broker credentials, not doorbell Wi-Fi credentials.
 - Start the app and verify that MQTT connects successfully.
 
 ### 4. Prepare the SD card
@@ -52,8 +72,9 @@ This creates a personalized `install/` folder.
 
 ### 6. Go local!
 
-Block the doorbell's Internet access at your router while
-preserving local network access to Home Assistant.
+Keep the doorbell's Internet access blocked at your router while
+preserving local network access to Home Assistant. For already-paired
+units, block WAN if you have not done so yet.
 
 Test the ring button, PIR detection, live video, audio,
 recordings and snapshots. Verify that the doorbell returns
@@ -74,16 +95,19 @@ factory firmware or relying on Tuya cloud services during normal operation.
 **Stable tested baseline:** bridge V38.3 (0.38.3), with SD V36.1 plus V37.1
 timestamp control and V30 bounded awake-window support. Tested on one
 physical IPB217 running firmware **6.9.46**, build **2026-08-03**.
-Only one physical doorbell is available to the developer. There is no
-second device on which to test a factory-state installation. Initial
-onboarding using the vendor app is the documented route; completely
-offline factory-state onboarding is unverified.
+**Factory-reset acceptance (22–23 December 2026):** the same physical
+reference doorbell was factory-reset, enrolled using the local-only
+backup/PARAM/SDK stages, and successfully reached its LAN with no
+enrollment card inserted, no app pairing and WAN blocked. The owner
+then completed the V38.3 installation; the bridge reinstallation
+required manually restoring MQTT credentials.
 
-This publication bundle adds a configuration generator and an extra
-compatibility guard. The consolidated package and new network profile
-generator have passed local tests but have not been tested together on
-physical hardware from a fresh installation. Other models/firmware are
-unsupported. Community reports on matching units are welcome.
+The media/HA bridge remains V38.3. The new offline enrollment preparer
+packages the previously tested stages, without publishing private
+device data. One previously used reference unit was tested; a second
+or never-enrolled unit and a single-boot installer are not yet verified.
+Other models/firmware are unsupported. Community reports on matching
+units are welcome.
 
 ## Identify the device
 
@@ -99,6 +123,7 @@ the two native executable fingerprints must also match.
 
 | Feature | Status |
 | --- | --- |
+| Factory-reset enrollment without vendor app or cloud | Tested on one matching reference unit; native Wi-Fi persists without SD |
 | Local live H.264 video and microphone audio | Tested |
 | PIR and button-wake events, ring while awake | Tested |
 | Native battery standby and event-driven streaming | Tested |
@@ -134,7 +159,9 @@ ring events, snapshots, PIR sensitivity and recording controls.
 2. Read the complete [first-install instructions](docs/INSTALL.md).
 3. Use the read-only compatibility SD first; confirm the **two exact
    executable fingerprints** before enabling the main installation.
-4. Reserve the doorbell's IP and HA's IP on your own private /24 LAN.
+4. For a factory-reset unit, complete [local enrollment](docs/LOCAL_ENROLLMENT.md)
+   and check native Wi-Fi with the enrollment SD removed. Skip if already
+   connected. Reserve the doorbell's IP and HA's IP on your own private /24 LAN.
 5. Generate your own files offline using Python 3.10+; for example:
 
    ```sh
@@ -144,10 +171,13 @@ ring events, snapshots, PIR sensitivity and recording controls.
    On Windows, use `py -3` instead of `python` if needed. Replace both
    example addresses with your actual reserved addresses; these are not
    universal defaults. For UTC, omit `--timezone cet`. No Wi-Fi or MQTT
-   password belongs in this command or repository.
+   password belongs in this command or repository. Keep enrollment credentials
+   in your private local `wifi.txt` only.
 
-6. Install the generated HAOS app before the generated SD files; then
-   install the supplied dashboard and HA-only notification automation.
+6. Install the generated HAOS app before the generated integration SD
+   files; explicitly enter/check MQTT credentials, including on reinstall.
+   Verify MQTT connects before continuing. Install the supplied dashboard
+   and HA-only notification automation.
 7. Validate power-on, PIR wake, button wake, audio, recording, snapshot,
    clock and normal return to sleep.
 
@@ -162,6 +192,7 @@ updates both source-IP filtering and the embedded speaker allowlist.
 | --- | --- |
 | `configure.py` | Generates matching SD, HAOS and dashboard configuration |
 | `compatibility/SD/` | Read-only compatibility test; use alone first |
+| `enrollment/` | Local-only factory backup, PARAM and SDK enrollment; PC preparer and helper source |
 | `template/SD/` | Complete SD payload, not an incremental patch |
 | `template/HAOS/lsc_doorbell/` | HAOS app source, container build and options |
 | `template/home-assistant/` | Clean dashboard and HA-only notification automation |
@@ -174,18 +205,21 @@ updates both source-IP filtering and the embedded speaker allowlist.
 
 - One compatible doorbell per bridge/MQTT namespace. Multiple units on one
   broker need separate names/ports/topic identities, not supported by this release.
-- Wi-Fi uses the stock firmware's stored network. Initial setup using the
-  vendor app once is the documented route; fully cloud-free factory-state
-  Wi-Fi provisioning has **not** been established for this release.
-- Block doorbell WAN after provisioning, while allowing its LAN connection
-  to HA. HAOS itself needs Internet access to build the add-on initially.
+- Wi-Fi uses stock firmware and persistent private network configuration.
+  App-free enrollment is supported for the exact reference factory state;
+  it is a one-shot, guarded procedure. Already-connected users need not reset.
+- Block doorbell WAN before local enrollment and keep it blocked, while
+  allowing DHCP and LAN access to HA. HAOS itself may need Internet for
+  the initial app build and PC dependencies must be available.
 - Video/audio and local control transport are designed for a trusted
   isolated LAN, not for the public internet. IP checks are not encryption
   or strong authentication. Do not port-forward the bridge.
 - Firmware-specific memory layout checks are deliberate. Do not remove
   them or attempt another firmware just because the device looks similar.
-  Some controls perform guarded live RAM changes. Nothing writes directly
-  to flash, but stock firmware may persist some settings.
+  Some integration controls perform guarded live RAM changes. The optional
+  enrollment writes persistent Wi-Fi configuration using the native PARAM save
+  and scoped mounted SDK database writes; no raw flash programming, installed
+  executable patch or firmware replacement. Do not interrupt writes.
 - The native test hook runs SD scripts with device privileges. Use only
   trusted SD contents; remove the card when not needed. Experiment at your
   own risk, keep backups, and stop if video, native chime or sleep fails.
@@ -197,13 +231,16 @@ updates both source-IP filtering and the embedded speaker allowlist.
   firmware dump, taken before the device was registered, but cannot
   include it in this public repository because permission to redistribute
   proprietary firmware has not been established and it may contain
-  device-specific data. No recovery image is necessary for SD-based
-  installation.
+  device-specific data. For factory-reset enrollment, capture and retain
+  your own private backup using the supplied read-only script. The generated
+  provisioning cards and recovery folders also contain private data: do not
+  commit or share them.
 
 ## More documentation
 
 - [Device and firmware](docs/DEVICE.md)
 - [Fresh installation](docs/INSTALL.md)
+- [Local factory-reset Wi-Fi enrollment](docs/LOCAL_ENROLLMENT.md)
 - [Technical implementation](docs/IMPLEMENTATION.md)
 - [Operation and troubleshooting](docs/OPERATIONS.md)
 - [Release and publication checklist](docs/RELEASE.md)

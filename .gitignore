@@ -43,3 +43,21 @@ backup*/
 recordings/
 snapshots/
 lsc-compatibility.txt
+
+
+# Local enrollment: never track private per-device inputs or generated SDs.
+wifi.txt
+ipb217-private-backup/
+ipb217-param-private-recovery/
+ipb217-sdk-private-recovery/
+ipb217-dryrun-private/
+enrollment-private/
+enrollment-ready/
+01-param-sd/
+02-sdk-sd/
+SD_READY/
+PRIVATE-DO-NOT-PUBLISH.txt
+ipb217-*-status.txt
+tuya_user.db
+tuya_user.db_bak
+tuya_enckey.db

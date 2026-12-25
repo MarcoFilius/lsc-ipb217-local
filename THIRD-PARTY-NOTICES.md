@@ -10,6 +10,9 @@ packaging graphics and logos remain the property of their respective owners.
 The repository contains no proprietary vendor firmware, device flash
 dump or vendor executable and provides no license to redistribute them.
 
+Optional local enrollment PC dependency (not bundled):
+- cryptography: https://cryptography.io/
+
 Upstream software obtained independently during HA add-on build:
 - MediaMTX 1.21.4: https://github.com/bluenviron/mediamtx
 - FFmpeg (Alpine packages): https://ffmpeg.org/legal.html

@@ -203,5 +203,8 @@ reads allowed from localhost/private configured /24, publisher localhost.
 
 The publication config generator patches those exact literal addresses,
 the LAN /24 filters, dashboard URLs and the checked ARM source-IP guard.
-Neither Wi-Fi provisioning nor a multi-device discovery mechanism is
-part of the project. No third-party vendor executable is shipped.
+The V38.3 integration configurator does not provision Wi-Fi. The optional,
+separate [factory-reset local enrollment](LOCAL_ENROLLMENT.md) uses the
+guarded native PARAM save and scoped SDK database changes to persist
+direct-connect WLAN state in stock firmware. A multi-device discovery
+mechanism is not implemented. No third-party vendor executable is shipped.

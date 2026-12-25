@@ -35,40 +35,54 @@ Nineteen generated/derived project ARM helpers were rebuilt and compared
 byte-for-byte. Shell syntax checks passed. The synthetic tone file was
 verified as a three-tone test sample, not recorded speech.
 
-Only one physical doorbell is available to the developer. No second
-factory-state unit is available to validate a fresh onboarding. Not tested
-here: new Docker build on standalone HAOS, first onboarding on a different
-unit, physical networking after the new generator/custom profile, fresh
-install with the combined publication SD, or unsupported firmware.
-The owner should repeat the acceptance checklist on the reference unit
-with a newly generated install before declaring the publication stable.
-Do not claim universal compatibility or a proven completely cloud-free
-factory onboarding.
+## Factory-reset local enrollment update (22–23 December 2026)
 
-## Before making the repository public
+The reference IPB217 was factory-reset; its own backup capture (v0.2.2),
+native PARAM-only persistence (v0.3) and SDK direct-mode persistence (v0.4)
+completed on hardware. The owner confirmed LAN ping after cold boot
+without enrollment SD, with WAN blocked and no vendor app pairing.
+The owner completed the V38.3 installation; the bridge reinstall required
+manually setting the MQTT user/password. See [LOCAL_ENROLLMENT.md](LOCAL_ENROLLMENT.md).
+All three physically exercised SD stages are retained separately. The
+new PC wrapper builds the two commit cards in one command, using the
+owner's local backup and network credentials; the wrapper is host-tested
+but has not been rerun as a combined package on a second physical test.
+No bridge code or installed executable changes are necessary.
+
+Only one previously used physical unit is available to the developer.
+No second or never-enrolled unit, new firmware, or unattended single-boot
+installer is validated. Do not claim universal compatibility. Keep the
+bridge version at 0.38.3 and identify the new staged enrollment as its
+own feature; the ordinary integration SD is unchanged.
+
+## Before publishing the update
 
 1. Review the README and MIT LICENSE, copyright attribution and
-   third-party notices before making the repository public.
-2. Use this clean tree as a **new** repository (don't push the old
-   development workspace or its history). Do not include install/,
+   third-party notices before publishing.
+2. Apply only the reviewed clean tree changes to the existing repository.
+   Never push the old private development workspace or its history. Do not include install/,
    private backups, recordings, logs, actual router setup, credentials,
-   app screenshots, or vendor firmware. Only the two reviewed owner-supplied
-   retail packaging photos are intentional public image assets.
+   private app screenshots, or vendor firmware. Only the reviewed retail packaging
+   photos and privacy-blurred HA dashboard screenshot are intentional public
+   image assets. Never publish generated
+   enrollment stages, real wifi.txt, private backups, key or recovery folders.
 3. Check the SHA256SUMS inventory, inspect the staged file list and
    run a credential scan before making any commit public.
    .gitignore is a precaution, not a credential sanitizer.
-4. On GitHub create a repository with your chosen name, e.g.
-   lsc-ipb217-local. Upload the contents of this directory (README at root)
-   or initialize Git from this directory and use your own authenticated
-   Git remote. Keep the initial repository private until reviewed.
-   Suggested release tag: v0.38.3. Label as experimental, single-build
-   compatibility. Attach only a clean archive of this tree, not a generated
-   owner-specific installation or the original flash dump.
+4. Review the changed files against the existing repository. Label the
+   staged local enrollment experimental, single-build compatibility,
+   distinct from the stable V38.3 media bridge. Attach only a clean
+   publication tree, not a generated owner-specific installation, private
+   enrollment package or original flash dump.
 5. Ask contributors to report the two native executable fingerprints and
    sanitized symptoms, not full dumps, device identities or recordings.
 6. Optional next milestones (not completed): broader firmware support,
-   factory-state local Wi-Fi onboarding, full HA talkback, automatic
+   a single-boot local enrollment installer, full HA talkback, automatic
    storage retention.
 
-The archive was prepared for the owner's review. Nothing was published,
-pushed to a Git remote or posted publicly by the assistant.
+This update is prepared for the owner's review. No changes were pushed to
+GitHub by the assistant.
+
+## Unified project
+
+The successor is [LSC Camera Local](https://github.com/MarcoFilius/lsc-camera-local). The unified 0.1.0 beta was physically tested with one IPB217 doorbell and one IPC271 solar camera simultaneously, including independent recording durations. This legacy repository retains its existing standalone bridge; the app version and protocol are unchanged by this documentation update. The new unified app and the standalone app must not run concurrently.

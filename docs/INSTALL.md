@@ -27,30 +27,31 @@ No USB serial or SPI clip is required for the normal installation.
 
 ## 2. Provision the stock Wi-Fi configuration
 
-The final SD payload does not implement Wi-Fi onboarding or change stored
-Wi-Fi credentials. It uses the stock firmware's Wi-Fi connection.
+The ordinary V38.3 integration SD payload uses the stock firmware's
+existing Wi-Fi connection. It does not enroll or change Wi-Fi.
 
-For a factory-state unit, the documented route is to use LSC Smart Connect
-(or its supported Tuya onboarding app) once, following the manufacturer's
-pairing steps. Use a 2.4 GHz WPA2-Personal test/IoT network; verify the antenna
-is connected if the unit has been opened. Do **not** add Wi-Fi passwords to
-the SD card or any project source. Enter them directly into the intended
-onboarding UI. Avoid optional firmware updates; if a firmware change is
-required, stop and re-check compatibility before installing.
+**Already connected?** Skip enrollment; do not reset a working unit
+merely to remove WAN access. Block the doorbell's Internet access while
+preserving local networking.
 
-Onboarding with the official app may require temporary Internet access
-and a vendor account. This is a one-time trade-off, not cloud-independent
-onboarding. Only one doorbell is available to the developer, already used for
-physical development tests. No second factory-state unit is available
-to verify a fresh onboarding. A fully offline factory-reset provisioning
-workflow has not been tested for this release. If you want zero vendor contact from the
-first boot, do not use this route; that work remains open.
+**Factory-reset or not connected?** Follow the separate
+[local enrollment guide](LOCAL_ENROLLMENT.md), now verified on the
+reference IPB217. No LSC Smart Connect/Tuya app, vendor account or
+doorbell WAN access is required. Capture your own private backup, generate
+the native PARAM and SDK direct-mode card stages offline, run each once,
+and verify association/DHCP/ping after a cold boot **without the
+enrollment SD**. Use only a matching supported firmware and known
+factory state. Do not attempt the enrollment scripts on an already
+provisioned device. One previously used unit was tested; a second unit
+has not been verified.
 
-After pairing, verify the stock bell connects and rings. If supported by
-the app, leave PIR enabled and the human-detection setting at the native
-baseline. Default settings on a different production batch may differ;
-the sensitivity setter rejects unrecognized bytes rather than writing them.
-Re-run the compatibility probe after pairing if a firmware update occurred.
+Use a 2.4 GHz WPA2-Personal IoT network. Verify the antenna is connected
+if the device has been opened. Keep WAN blocked throughout local
+enrollment and operation. Never upload the private backup, generated
+enrollment stages or actual `wifi.txt`. The app-pairing route remains
+an optional alternative for users who choose vendor onboarding; it may
+require Internet and a vendor account, and is not cloudless enrollment.
+Recheck both fingerprints if firmware changes.
 
 In your DHCP/router/AP client list, locate the doorbell and create a
 reserved IPv4 address. Also reserve the HAOS host's IPv4 address.
@@ -59,12 +60,8 @@ The current package expects one private /24 network (subnet mask
 blindly. Check for conflicts. Test ping while the doorbell is awake;
 ping is expected to disappear during battery standby.
 
-Once provisioned, block only the doorbell's WAN access using a router
-rule while retaining DHCP, local Wi-Fi and the required access to HA.
-The tested camera continued normal operation with WAN blocked. Verify
-after your own installation. Do not reset/unbind a working doorbell
-merely to remove Internet access (a reset may erase Wi-Fi settings).
-Keep the rest of HAOS's network access available for initial add-on build.
+Keep the rest of HAOS's network access available for initial app build.
+Always use a clean, generated integration SD after successful enrollment.
 
 ## 3. Generate your matching files on the PC
 
@@ -106,10 +103,18 @@ For repeated generation choose another output with `--output install-new`.
 4. In the App store menu, reload/check for updates. Find the local
    `LSC Doorbell Local Bridge` app and install it (version 0.38.3).
    HAOS needs Internet on initial build for Alpine, MediaMTX and paho-mqtt.
-5. Open the app's Configuration. Enter valid MQTT username/password
-   there, never in GitHub. mqtt_host defaults to your generated HA IP;
-   if using another broker, set its actual host and port. Keep
-   discovery_prefix=homeassistant unless your HA uses another prefix.
+5. Open the app's Configuration. **This is required on reinstalls too:**
+   the app may not prompt for credentials when reinstalled. Explicitly
+   enter or verify `mqtt_username` and `mqtt_password` there, never in
+   GitHub. If optional settings are hidden, expose the optional settings
+   or use the app configuration YAML editor (if available). These are
+   the broker credentials, not the doorbell Wi-Fi or Samba password.
+   `mqtt_host` defaults to your generated HA IP; if using another
+   broker, set its actual host and port. Keep
+   `discovery_prefix=homeassistant` unless your HA uses another prefix.
+   Save and restart the app if already running. A reported MQTT connection
+   rejection/authentication failure must be fixed here before continuing;
+   do not reset or re-enroll the doorbell.
 6. Keep default ports: RTSP 28554, WebRTC 28889 / ICE 28189;
    the SD clock requires WebRTC HTTP port **28889**. Keep WebRTC enabled
    for the dashboard and time sync. A different RTSP port is supported
@@ -133,7 +138,7 @@ Official documentation:
 
 1. Power off the doorbell. Back up any existing SD contents privately.
    Use a fresh FAT32 card or remove old project scripts/markers from the
-   card after backup. Keep the compatibility-only probe separate.
+   card after backup. Keep compatibility and enrollment cards separate. Never combine enrollment and integration scripts.
 2. Copy **everything inside generated install/SD/** to the card root.
    Do not copy an outer SD folder, ZIP, source code, tests or HA files.
    The main entry must be `test_shell/diagnostic.sh`.
@@ -189,6 +194,8 @@ Allow sleep (ping/IR/stream stop) between tests.
 
 | Test | Expect |
 | --- | --- |
+| Local enrollment only: cold boot with no SD | DHCP address and awake LAN ping; WAN remains blocked |
+| Bridge install/reinstall | MQTT connected; publishing discovery |
 | Power on | EVENT power_on, live H.264 + microphone audio, correct date after synchronization, recording |
 | PIR wake | EVENT motion, video/recording, no ring notification |
 | Ring from standby | EVENT button, one HA notification, a new JPEG and updated dashboard snapshot |
@@ -213,5 +220,7 @@ the card is in the PC. Stop the HA bridge and disable the automation if
 desired. No flash reprogramming should be needed. Restore your old SD backup
 if applicable. RAM-only changes disappear on reset, but the native firmware
 may have persisted PIR preference; restore preferred sensitivity via a
-verified setting before rollback if necessary. Disable WAN block only
-if you expressly want to return to the cloud service.
+verified setting before rollback if necessary. Removing the integration SD
+does not undo persistent local Wi-Fi enrollment. Re-enrollment after a reset requires a fresh matching factory
+backup; do not retry an old commit card or blindly restore raw flash.
+Disable WAN block only if you expressly want to return to the cloud service.
