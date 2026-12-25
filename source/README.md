@@ -40,3 +40,7 @@ memory offsets and Linux ARM ABI are device-specific. Run Python builders
 in a disposable local directory as above. The C source uses direct Linux
 syscalls, no vendor libraries or source. A future reproducible toolchain
 should pin compiler, ARM CPU/ABI flags, linker layout and exact build checks.
+
+The optional local enrollment helper generators, staged SD scripts and
+synthetic tests are in [enrollment/](../enrollment/README.md). No stock
+firmware, real device key or private generated enrollment payload is included.

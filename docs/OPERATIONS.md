@@ -34,8 +34,10 @@ and should remain visible. Use a ring or PIR movement for a new session.
 | --- | --- |
 | No compatibility report | Ensure FAT32, exact root test_shell folder, LF script, enough boot time. Stop if hook not present. |
 | Hash mismatch | Unsupported firmware. Power off, remove SD. Do not bypass checks. |
-| No ping even during wake | Confirm native Wi-Fi pairing, 2.4 GHz WPA2, antenna, AP client list and DHCP reservation. |
+| No ping even during wake | Confirm native Wi-Fi enrollment, 2.4 GHz WPA2, antenna, AP client list and DHCP reservation. For local enrollment require both commit success logs and cold boot without enrollment SD. |
 | Bridge won't start | Check local app build logs, MQTT credentials in HA configuration, HA IP and port conflicts. |
+| MQTT authentication failure after reinstall | Open app Configuration; explicitly re-enter/check `mqtt_username` and `mqtt_password` (may not prompt during reinstall), broker host/port, save/restart, verify MQTT connection/discovery. Do not reset doorbell. |
+| Local enrollment refusal or incomplete write | Retain private recovery/backup; share only sanitized status lines. Do not bypass checks, rerun commit cards or restore raw MTD blindly. See [local enrollment](LOCAL_ENROLLMENT.md). |
 | Events only, no AV | Verify TCP 8556 device->HA, stream files, native socket and media_status.txt; avoid captive or guest isolation. |
 | AV but no events | Check TCP 8560, source IP reservation, MQTT connection, event_status.txt and send_1.txt. |
 | RTC overlay says 1970 | Check WebRTC enabled and port 28889, successful event/AV, HA wall time, v271_clock.txt / v271_time_sync.txt. First frames may be early fallback. |
@@ -69,7 +71,9 @@ access or expose /media via a public static route. For HTTPS/mixed content
 use an appropriate trusted local deployment; do not turn off browser
 protections.
 
-MQTT credentials are entered in HA add-on configuration. Use a dedicated
+MQTT credentials are entered in HA add-on configuration on first install
+and checked on reinstall. The separate local enrollment uses a private
+Wi-Fi file and owner-specific backup; never share either. Use a dedicated
 account and restrict broker access; the MQTT latest JPEG is retained on
 the broker and recordings contain private video/audio. Manage permissions,
 disk backups, and applicable privacy requirements. Don't upload files from
@@ -85,4 +89,4 @@ desired. MQTT discovery and latest JPEG are retained; when permanently
 removing, delete the appropriate retained discovery/image topics using
 authorized broker tooling, and clean up HA device/entities if needed.
 Do not clear unrelated MQTT topics. Removing the project does not
-automatically undo preferences persisted by stock firmware.
+automatically undo preferences or Wi-Fi enrollment persisted by stock firmware.

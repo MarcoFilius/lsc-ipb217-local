@@ -90,8 +90,10 @@ and recovery. It cannot be included in this public repository: permission to
 redistribute the third-party proprietary firmware has not been established,
 and factory and configuration areas can contain per-device identity,
 calibration, onboarding secrets or credentials, including on an unregistered
-unit. Later registration-state backups are also private. No firmware dump
-is required to install the SD-based solution. Do not flash another owner's dump.
+unit. Later registration-state backups are also private. No downloaded
+firmware dump is needed. The factory-reset enrollment route requires a
+privately captured backup of your own device; see
+[LOCAL_ENROLLMENT.md](LOCAL_ENROLLMENT.md). Do not flash another owner's dump.
 
 The reference partition inventory was:
 SPL, ENV, ENVBK, DTB, KERNEL, ROOTFS, FACTORY, PARAM, CONFIG, USR_CONFIG,
